@@ -235,8 +235,8 @@ def optimize_rebalance(req: RebalanceRequest):
         dest = c["dest"]
         sku = c["sku"]
         
-        already_out = transferred_out[src].get(sku, 0)
-        already_in = transferred_in[dest].get(sku, 0)
+        already_out = transferred_out.setdefault(src, {}).get(sku, 0)
+        already_in = transferred_in.setdefault(dest, {}).get(sku, 0)
         
         # recalculate available transfer qty
         src_avail = c["src_avail"] - already_out - c["src_reserved"] if "src_avail" in c else 0
