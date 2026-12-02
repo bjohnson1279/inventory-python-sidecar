@@ -1,3 +1,4 @@
+import asyncio
 import os
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -12,8 +13,11 @@ from app.main import app, RateLimitMiddleware, get_api_key
 client = TestClient(app, headers={"X-API-Key": os.environ["INVENTORY_API_KEY"]})
 
 
-@pytest.mark.asyncio
-async def test_rate_limit_middleware_sliding_window_and_stale_cleanup():
+def test_rate_limit_middleware_sliding_window_and_stale_cleanup():
+    asyncio.run(_rate_limit_middleware_scenario())
+
+
+async def _rate_limit_middleware_scenario():
     async def dummy_app(scope, receive, send):
         return None
 
@@ -45,14 +49,13 @@ async def test_rate_limit_middleware_sliding_window_and_stale_cleanup():
         assert "10.0.0.2" in mw.clients
 
 
-@pytest.mark.asyncio
-async def test_get_api_key_missing_config_returns_500(monkeypatch):
+def test_get_api_key_missing_config_returns_500(monkeypatch):
     monkeypatch.delenv("INVENTORY_API_KEY", raising=False)
     monkeypatch.delenv("APP_ENV", raising=False)
     monkeypatch.delenv("PYTEST_CURRENT_TEST", raising=False)
     req = SimpleNamespace(url=SimpleNamespace(path="/optimize"))
     with pytest.raises(HTTPException) as exc:
-        await get_api_key(req, api_key_header="anything")
+        asyncio.run(get_api_key(req, api_key_header="anything"))
     assert exc.value.status_code == 500
 
 
