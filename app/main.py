@@ -20,6 +20,8 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         self.last_cleanup = time.time()
 
     async def dispatch(self, request, call_next):
+        if os.environ.get("DISABLE_IN_MEMORY_RATE_LIMIT", "").lower() == "true":
+            return await call_next(request)
         client_ip = request.client.host if getattr(request, "client", None) and request.client.host else "unknown"
         now = time.time()
 
